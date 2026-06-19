@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BookShareHub Lite</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #0f172a;
+        color: #fff;
+    }
+
+    header {
+        background: #1e293b;
+        padding: 15px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .container {
+        padding: 20px;
+        max-width: 900px;
+        margin: auto;
+    }
+
+    .upload-box {
+        background: #1e293b;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    input[type="file"], input[type="text"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 6px;
+        border: none;
+    }
+
+    button {
+        margin-top: 10px;
+        padding: 10px 15px;
+        border: none;
+        background: #22c55e;
+        color: white;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background: #16a34a;
+    }
+
+    .book-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .book {
+        background: #1e293b;
+        padding: 12px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .book span {
+        font-weight: bold;
+    }
+
+    .actions button {
+        margin-left: 5px;
+        background: #3b82f6;
+    }
+
+    .actions button.delete {
+        background: #ef4444;
+    }
+</style>
+</head>
+
+<body>
+
+<header>📚 BookShareHub Lite (No Backend)</header>
+
+<div class="container">
+
+    <div class="upload-box">
+        <h3>Upload Book</h3>
+        <input type="text" id="bookName" placeholder="Enter book name"/>
+        <input type="file" id="bookFile"/>
+        <button onclick="uploadBook()">Upload</button>
+    </div>
+
+    <h3>Your Library</h3>
+    <div id="bookList" class="book-list"></div>
+
+</div>
+
+<script>
+let books = JSON.parse(localStorage.getItem("books")) || [];
+
+function saveBooks() {
+    localStorage.setItem("books", JSON.stringify(books));
+}
+
+function uploadBook() {
+    const name = document.getElementById("bookName").value;
+    const fileInput = document.getElementById("bookFile");
+
+    if (!name || !fileInput.files[0]) {
+        alert("Please enter a name and select a file.");
+        return;
+    }
+
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        const book = {
+            id: Date.now(),
+            name: name,
+            data: e.target.result
+        };
+
+        books.push(book);
+        saveBooks();
+        renderBooks();
+    };
+
+    reader.readAsDataURL(file);
+
+    document.getElementById("bookName").value = "";
+    fileInput.value = "";
+}
+
+function downloadBook(id) {
+    const book = books.find(b => b.id === id);
+    const a = document.createElement("a");
+    a.href = book.data;
+    a.download = book.name;
+    a.click();
+}
+
+function deleteBook(id) {
+    books = books.filter(b => b.id !== id);
+    saveBooks();
+    renderBooks();
+}
+
+function renderBooks() {
+    const list = document.getElementById("bookList");
+    list.innerHTML = "";
+
+    if (books.length === 0) {
+        list.innerHTML = "<p>No books uploaded yet.</p>";
+        return;
+    }
+
+    books.forEach(book => {
+        const div = document.createElement("div");
+        div.className = "book";
+
+        div.innerHTML = `
+            <span>${book.name}</span>
+            <div class="actions">
+                <button onclick="downloadBook(${book.id})">Download</button>
+                <button class="delete" onclick="deleteBook(${book.id})">Delete</button>
+            </div>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+renderBooks();
+</script>
+
+</body>
+</html>
